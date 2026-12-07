@@ -59,10 +59,11 @@ main{max-width:none;padding:10px clamp(8px,1.1vw,18px)}
 @media(max-height:540px){
   .hotspot{font-size:clamp(.55rem,1.15vw,.74rem);min-height:19px;padding:2px 5px}
 }
-.page-header{display:grid;justify-content:center;justify-items:center;text-align:center;gap:5px;margin-bottom:14px}
-.page-header .soi{max-width:950px;font-size:clamp(26px,3.4vw,44px);line-height:1.18;font-weight:750;text-wrap:balance}
-.page-header .soi strong{display:block;font-size:16px;margin-bottom:3px}
-.page-header .concepts,.page-header .key{display:flex;flex-wrap:wrap;justify-content:center;column-gap:20px}
+.page-header{display:block;text-align:center;margin-bottom:6px;font-size:15px;line-height:1.3}
+.page-header .header-row,.page-header .concepts,.page-header .key{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 14px}
+.page-header .header-row+.header-row{margin-top:2px}
+.page-header h1{font-size:1.35rem;letter-spacing:-.035em}
+.page-header .soi{font-size:1rem}
 .page-header .key-concept{color:#a52d36}
 .page-header .related-concept{color:#195ba1}
 .page-header .global-context{color:#22663c}
@@ -71,15 +72,19 @@ main{max-width:none;padding:10px clamp(8px,1.1vw,18px)}
 <body>
 <main>
 <header class="page-header">
+  <div class="header-row">
   <h1>The Rock Cycle</h1>
   <p><strong>Unit title</strong> · Sky above, Earth below</p>
-  <p class="soi"><strong>Statement of inquiry</strong><span class="key-concept">Change</span> in <span class="related-concept">forms</span> often involves <span class="related-concept">movement</span> in <span class="global-context">space and time</span></p>
+  <p class="soi"><strong>Statement of inquiry</strong> · <span class="key-concept">Change</span> in <span class="related-concept">forms</span> often involves <span class="related-concept">movement</span> in <span class="global-context">space and time</span></p>
+  </div>
+  <div class="header-row">
   <div class="concepts">
     <p class="key-concept"><strong>Key concept</strong> · Change</p>
     <p class="related-concept"><strong>Related concepts</strong> · Movement, model, form</p>
     <p class="global-context"><strong>Global context</strong> · Orientation in space and time</p>
   </div>
   <p class="key"><span>→ Process</span><span>▣ Rock, material, or place</span></p>
+  </div>
 </header>
 <div class="layout">
 <section class="landscape" id="map" aria-label="Interactive rock cycle cross-section">
