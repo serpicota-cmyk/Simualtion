@@ -70,6 +70,18 @@ figcaption{font-size:.88rem;color:var(--muted);margin:10px 4px 2px;line-height:1
   .reading-grid{grid-template-columns:1fr}
   .controls .day{flex:1 1 auto}
 }
+
+.controls button:disabled{opacity:.5;cursor:default}
+.controls .day{color:var(--accent)}
+.time-feedback{min-height:1.45em;margin-top:5px;color:var(--muted);font-size:.88rem}
+.drag-moon{pointer-events:none}
+.stage{cursor:grab}
+.phase-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.phase-picker label{color:var(--muted);font-size:.88rem}
+.phase-picker select{color:var(--ink);background:#192640;border:1px solid #455779;
+  border-radius:9px;padding:8px;min-height:42px;font:inherit}
+.phase-picker select:focus-visible{outline:3px solid #ffd883;outline-offset:3px}
+.figure-controls .animation-toggle{font-weight:750}
 </style>
 </head>
 <body>
@@ -87,6 +99,17 @@ figcaption{font-size:.88rem;color:var(--muted);margin:10px 4px 2px;line-height:1
 </div>
 <section id="explore-panel" role="tabpanel" aria-labelledby="explore-tab">
 <p class="sub">Drag the Moon, pick a phase, or use the time buttons. Compare its position in orbit with the view from Earth.</p>
+<div class="controls" role="group" aria-label="Simulation time controls">
+  <button id="play" class="play" type="button" aria-pressed="false">Play</button>
+  <button id="previous-day" type="button" disabled>−1 day</button>
+  <button id="next-hour" type="button">+1 hour</button>
+  <button id="next-day" type="button">+1 day</button>
+  <button id="month" type="button" aria-describedby="cycle-note">+1 month</button>
+  <button id="reset" type="button">Reset</button>
+  <output class="day" id="day" aria-live="off"></output>
+</div>
+<p class="note" id="cycle-note">1 simulated month = one cycle of Moon phases (about 29.5 days).</p>
+<p class="time-feedback" id="time-feedback" role="status"></p>
 <div class="views">
 <section class="panel"><h2>Moon’s orbit from above</h2>
 <div class="stage" id="stage">
@@ -98,17 +121,11 @@ figcaption{font-size:.88rem;color:var(--muted);margin:10px 4px 2px;line-height:1
 <p id="phase" class="phase"></p><p id="readout" class="readout"></p><p id="meaning" class="meaning"></p></div></section>
 </div>
 
-<div class="controls" aria-label="Simulation time controls">
-  <button id="play" class="play" type="button">Go</button>
-  <button type="button" data-days="-1">−1 day</button>
-  <button type="button" data-days="0.041666666666666664">+1 hour</button>
-  <button type="button" data-days="1">+1 day</button>
-  <button id="month" type="button" aria-describedby="cycle-note">+1 month</button>
-  <button id="reset" type="button">Reset</button>
-  <output class="day" id="day" aria-live="off"></output>
-  <span class="speed">1 second = 1 simulated day</span>
+
+<div class="phase-picker">
+  <label for="phase-picker">Jump to a phase</label>
+  <select id="phase-picker"><option value="">Choose a phase</option></select>
 </div>
-<p class="note" id="cycle-note">A lunar month is about 29.5 days, from one new Moon to the next.</p>
 <p class="note">The teal dot marks the same spot in both views. From Earth it stays in the center as sunlight moves across the face. Sizes, distances, and axis lines are schematic.</p>
 
 </section>
@@ -151,6 +168,9 @@ const orbit = byId('orbit');
 const moon = byId('drag-moon');
 const sky = byId('sky');
 const play = byId('play');
+const previousDay = byId('previous-day');
+const phasePicker = byId('phase-picker');
+const timeFeedback = byId('time-feedback');
 const markers = phaseNames.map((name, index) => {
   const button = document.createElement('button');
   button.type = 'button';
@@ -159,15 +179,26 @@ const markers = phaseNames.map((name, index) => {
   const label = document.createElement('span');
   label.textContent = name.replace(' ', '\n');
   button.append(label);
-  button.addEventListener('click', event => {
-    if (event.detail && moved) return;
-    pause();
-    time = Math.floor(time / cycle) * cycle + index * cycle / 8;
-    draw();
-  });
+  button.addEventListener('click', () => jumpToPhase(index));
   byId('markers').append(button);
   return button;
 });
+phaseNames.forEach((name, index) => {
+  const option = document.createElement('option');
+  option.value = String(index);
+  option.textContent = name;
+  phasePicker.append(option);
+});
+phasePicker.addEventListener('change', () => {
+  if (phasePicker.value !== '') jumpToPhase(Number(phasePicker.value));
+});
+function jumpToPhase(index) {
+  pause();
+  const completedCycles = Math.floor(time / cycle + 1e-9);
+  time = completedCycles * cycle + index * cycle / 8;
+  draw();
+  timeFeedback.textContent = 'Showing ' + phaseNames[index] + '.';
+}
 let time = 0;
 let lastFrame = null;
 let frame = null;
@@ -415,7 +446,9 @@ function draw() {
   const totalHours = Math.floor(time * 24 + 1e-6);
   const days = Math.floor(totalHours / 24);
   const hours = totalHours % 24;
-  byId('day').textContent = 'Day ' + days + ' · ' + hours + ' h';
+  byId('day').textContent = 'Elapsed: ' + days + ' d ' + hours + ' h';
+  previousDay.disabled = totalHours === 0;
+  phasePicker.value = aligned && nearest === phaseIndex ? String(nearest) : '';
 }
 
 function resize() {
@@ -437,14 +470,16 @@ function resize() {
   });
   draw();
 }
-new ResizeObserver(resize).observe(stage);
+if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(stage);
+else window.addEventListener('resize', resize);
 resize();
 
 function pause() {
   if (frame !== null) cancelAnimationFrame(frame);
   frame = null;
   lastFrame = null;
-  play.textContent = 'Go';
+  play.textContent = 'Play';
+  play.setAttribute('aria-pressed', 'false');
 }
 function tick(now) {
   if (lastFrame !== null) time += (now-lastFrame)/1000;
@@ -455,34 +490,46 @@ function tick(now) {
 play.addEventListener('click', () => {
   if (frame !== null) {
     pause();
+    timeFeedback.textContent = 'Paused.';
     return;
   }
+  timeFeedback.textContent = 'Playing at one simulated day per second.';
   play.textContent = 'Pause';
+  play.setAttribute('aria-pressed', 'true');
   lastFrame = performance.now();
   frame = requestAnimationFrame(tick);
 });
-function step(delta) {
+function step(delta, message) {
   pause();
-  time = Math.max(0,time+delta);
+  time = Math.max(0, time + delta);
   draw();
+  timeFeedback.textContent = message;
 }
-document.querySelectorAll('[data-days]').forEach(button => {
-  button.addEventListener('click', () => step(Number(button.dataset.days)));
+previousDay.addEventListener('click', () => step(-1, 'Went back up to one day.'));
+byId('next-hour').addEventListener('click', () => step(1 / 24, 'Advanced one hour.'));
+byId('next-day').addEventListener('click', () => step(1, 'Advanced one day.'));
+byId('month').addEventListener('click', () => step(cycle, 'Advanced one lunar cycle. The Moon returns to the same phase.'));
+byId('reset').addEventListener('click', () => {
+  pause();
+  time = 0;
+  draw();
+  timeFeedback.textContent = 'Reset to the start of the lunar cycle.';
 });
-byId('month').onclick = () => step(cycle);
-byId('reset').onclick = () => {pause();time=0;draw();};
 
 function pointerAngle(event) {
   const bounds = stage.getBoundingClientRect();
   return Math.atan2(centerY-(event.clientY-bounds.top),event.clientX-bounds.left-centerX);
 }
 stage.addEventListener('pointerdown', event => {
-  if (pointer !== null || event.button !== 0) return;
+  if (pointer !== null || event.button !== 0 || event.target.closest('.marker')) return;
   moved = false;
-  startedOnMoon = event.target === moon;
   const bounds = stage.getBoundingClientRect();
-  const distance = Math.hypot(event.clientX-bounds.left-centerX,event.clientY-bounds.top-centerY);
-  if (!startedOnMoon && !event.target.closest('.marker') && Math.abs(distance-radius)>22) return;
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  const [moonX, moonY] = place(wrap(time, cycle) / cycle * tau);
+  startedOnMoon = Math.hypot(x - moonX, y - moonY) < 25;
+  const distance = Math.hypot(x - centerX, y - centerY);
+  if (!startedOnMoon && Math.abs(distance - radius) > 22) return;
   pointer = event.pointerId;
   pointerStart = [event.clientX,event.clientY];
   previousAngle = pointerAngle(event);
@@ -494,6 +541,7 @@ stage.addEventListener('pointermove', event => {
   if (!moved) {
     pause();
     stage.setPointerCapture(pointer);
+    timeFeedback.textContent = '';
     stage.classList.add('dragging');
     moved = true;
     if (!startedOnMoon) {
@@ -609,8 +657,15 @@ function selectTab(index) {
     tab.tabIndex = selected ? 0 : -1;
     byId(tab.getAttribute('aria-controls')).hidden = !selected;
   });
-  if (index === 1) pause();
-  else resize();
+  if (index === 1) {
+    if (frame !== null) {
+      pause();
+      timeFeedback.textContent = 'Paused.';
+    }
+  } else {
+    pauseLocking();
+    resize();
+  }
 }
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => selectTab(index));
@@ -632,6 +687,9 @@ const readingBack = byId('reading-back');
 const readingNext = byId('reading-next');
 let chapterIndex = 0;
 let figureIndex = 0;
+let lockingProgress = 0;
+let lockingFrame = null;
+let lockingToggle = null;
 let vocabId = 0;
 
 const chapterButtons = chapters.map((chapter, index) => {
@@ -706,8 +764,11 @@ Object.keys(vocabulary).forEach(term => {
 });
 
 function renderChapter(index, moveFocus = false) {
+  pauseLocking();
+  lockingToggle = null;
   chapterIndex = index;
   figureIndex = 0;
+  lockingProgress = 0;
   const chapter = chapters[index];
   const title = byId('reading-title');
   title.textContent = chapter.title;
@@ -744,12 +805,23 @@ function renderChapter(index, moveFocus = false) {
     4: ['Spring tide', 'Neap tide']
   }[index] || [];
   figureControls.replaceChildren();
+  if (index === 3) {
+    lockingToggle = document.createElement('button');
+    lockingToggle.type = 'button';
+    lockingToggle.className = 'animation-toggle';
+    lockingToggle.textContent = 'Play rotation';
+    lockingToggle.addEventListener('click', toggleLocking);
+    figureControls.append(lockingToggle);
+  }
   options.forEach((label, position) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
+    button.dataset.figureStep = String(position);
     button.addEventListener('click', () => {
+      pauseLocking();
       figureIndex = position;
+      if (chapterIndex === 3) lockingProgress = position / 4;
       renderFigure();
     });
     figureControls.append(button);
@@ -846,23 +918,92 @@ function drawReadingPhase(index) {
   return phaseNames[index] + '. The left diagram shows where the Moon is in its orbit. The right diagram shows what we see from Earth.';
 }
 
-function drawLocking(index) {
-  const angle = index * tau / 4;
-  const x = 300 + 118 * Math.cos(angle);
-  const y = 180 - 118 * Math.sin(angle);
+const earthMap = document.createElement('canvas');
+earthMap.width = earthMap.height = 132;
+earthSphere(earthMap.getContext('2d'), 66, 66, 132, .35, 0, 1);
+
+function drawLockingEarth(x, y, angle) {
+  visual.save();
+  visual.translate(x, y);
+  visual.rotate(-angle);
+  visual.drawImage(earthMap, -51, -51, 102, 102);
+  // A surface marker makes Earth's spin visible even when the map is small.
+  circle(visual, 13, -33, 7, '#173049');
+  circle(visual, 13, -33, 4.5, '#ffdc87');
+  visual.restore();
+}
+
+function drawLockingMoon(x, y, angle) {
+  visual.save();
+  visual.translate(x, y);
+  visual.rotate(-angle);
+  circle(visual, 0, 0, 34, '#c1c6d1');
+  // Turn the same recognizable craters and dark patches with the Moon.
+  visual.fillStyle = '#798296';
+  visual.beginPath();
+  visual.ellipse(8, -11, 17, 10, -.45, 0, tau);
+  visual.fill();
+  circle(visual, 18, 9, 9, '#8c94a5');
+  circle(visual, 18, 9, 5, '#a6adba');
+  circle(visual, -9, 16, 6, '#798296');
+  circle(visual, -9, 16, 3, '#a6adba');
+  circle(visual, -26, 0, 7, '#153b38');
+  circle(visual, -26, 0, 4.5, '#a9e9e0');
+  visual.restore();
+}
+
+function drawLocking(progress) {
+  const angle = progress * tau;
+  const x = 300 + 115 * Math.cos(angle);
+  const y = 178 - 115 * Math.sin(angle);
   visual.strokeStyle = '#647798';
   visual.lineWidth = 2;
-  circle(visual, 300, 180, 118);
-  diagramLine(300, 180, x, y, '#5c8f95');
-  earthSphere(visual, 300, 180, 100, .2, .6, .8);
-  diagramLabel('Earth', 300, 249, 21);
-  circle(visual, x, y, 28, '#a8b1c1');
-  circle(visual, x - 20 * Math.cos(angle), y + 20 * Math.sin(angle), 7, '#123735');
-  circle(visual, x - 20 * Math.cos(angle), y + 20 * Math.sin(angle), 4, '#a9e9e0');
-  diagramLabel('The teal dot marks the near side', 300, 349, 21, '#a9e9e0');
-  return ['At the start, the teal dot faces Earth.', 'After a quarter orbit, the Moon has turned a quarter turn.',
-    'After half an orbit, the Moon has turned half a turn.', 'After three quarters of an orbit, the Moon has turned three quarters of a turn.',
-    'After one complete orbit, the Moon has turned once. The teal dot has faced Earth the whole way.'][index];
+  circle(visual, 300, 178, 115);
+  diagramLine(300, 178, x, y, '#5c8f95');
+  drawLockingEarth(300, 178, angle * lunarOrbit);
+  drawLockingMoon(x, y, angle);
+  diagramLabel('Earth', 300, 178, 20);
+  diagramLabel('Earth turns about 27 times per lunar orbit', 300, 337, 20, '#ffdc87');
+  diagramLabel('The teal dot stays pointed toward Earth', 300, 363, 19, '#a9e9e0');
+  if (progress === 1) return 'One orbit complete. Follow the Moon’s craters and the teal dot: the Moon has also made one full turn. The gold marker turns with Earth.';
+  if (progress === 0) return 'The teal dot marks the Moon’s Earth-facing side. The gold dot marks a spot on the rotating Earth. Watch both dots and the Moon’s craters.';
+  return 'The Moon turns as it moves along its orbit. The teal dot stays on the side nearest Earth, while the gold dot and the map rotate with Earth.';
+}
+
+function pauseLocking() {
+  if (lockingFrame !== null) cancelAnimationFrame(lockingFrame);
+  lockingFrame = null;
+  if (lockingToggle) lockingToggle.textContent = 'Play rotation';
+}
+
+function toggleLocking() {
+  if (lockingFrame !== null) {
+    pauseLocking();
+    renderFigure();
+    return;
+  }
+  if (lockingProgress === 1) lockingProgress = 0;
+  let start = null;
+  const from = lockingProgress;
+  const duration = 25000;
+  lockingToggle.textContent = 'Pause rotation';
+  const caption = byId('reading-caption');
+  caption.textContent = 'Watch the craters turn with the Moon and the gold dot turn with Earth. The teal dot stays on the side closest to Earth.';
+  readingVisual.setAttribute('aria-label', caption.textContent);
+  function animate(now) {
+    if (start === null) start = now;
+    lockingProgress = Math.min(1, from + (now - start) / duration);
+    figureIndex = Math.round(lockingProgress * 4);
+    if (lockingProgress === 1) {
+      pauseLocking();
+      renderFigure();
+      return;
+    }
+    visual.clearRect(0, 0, readingVisual.width, readingVisual.height);
+    drawLocking(lockingProgress);
+    lockingFrame = requestAnimationFrame(animate);
+  }
+  lockingFrame = requestAnimationFrame(animate);
 }
 
 function drawTides(index) {
@@ -888,11 +1029,11 @@ function drawTides(index) {
 function renderFigure() {
   visual.clearRect(0, 0, readingVisual.width, readingVisual.height);
   const drawFigure = [drawMoonFeatures, drawMoonlight, drawReadingPhase, drawLocking, drawTides][chapterIndex];
-  const caption = drawFigure(figureIndex);
+  const caption = drawFigure(chapterIndex === 3 ? lockingProgress : figureIndex);
   byId('reading-caption').textContent = caption;
   readingVisual.setAttribute('aria-label', caption);
-  Array.from(figureControls.children).forEach((button, index) => {
-    button.setAttribute('aria-pressed', index === figureIndex);
+  figureControls.querySelectorAll('[data-figure-step]').forEach(button => {
+    button.setAttribute('aria-pressed', Number(button.dataset.figureStep) === figureIndex);
   });
 }
 renderChapter(0);
