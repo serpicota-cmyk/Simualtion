@@ -14,11 +14,79 @@
 .sky{width:min(62%,205px);margin:0 auto 4px}
 .drag-moon{width:46px;height:46px}
 .marker.active span{transform:translateY(22px)}
+
+[hidden]{display:none!important}
+.unit-header{text-align:center;padding:24px 16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#172542,#111a30)}
+.grade{font-size:.85rem;color:var(--accent);font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.unit-title{margin:5px 0;font-size:clamp(1.65rem,4vw,2.6rem)}
+.soi{color:#f9de9e;font-size:clamp(.9rem,2.2vw,1.06rem);line-height:1.5}
+.soi-label{display:block;color:var(--muted);font-size:.78rem;margin:6px 0 2px}
+.app-heading{margin-top:24px;font-size:clamp(1.6rem,3vw,2.15rem);letter-spacing:-.04em}
+.tabs,.reading-nav,.figure-controls,.reading-footer{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{margin:14px 0 20px}
+.tabs button,.reading-nav button,.figure-controls button,.reading-footer button,.glossary summary{
+  font:650 .88rem system-ui;color:var(--ink);background:#192640;border:1px solid #455779;
+  border-radius:9px;min-height:44px;padding:8px 12px;cursor:pointer
+}
+.tabs [aria-selected=true],.reading-nav [aria-current=step],.figure-controls [aria-pressed=true]{
+  color:#102523;background:var(--accent);border-color:var(--accent)
+}
+.tabs small{font-size:.82em;margin-left:.35em}
+#explore-panel .views{margin-top:12px}
+.controls .day{min-width:8.3em;text-align:right}
+.reading-nav{margin:14px 0}
+.reading-grid{display:grid;grid-template-columns:1.18fr 1fr;gap:16px;align-items:start}
+.reading-copy{padding:clamp(16px,3vw,28px)}
+.reading-copy h2{padding:0 0 12px;border:0;font-size:1.5rem;line-height:1.25}
+.reading-copy p{line-height:1.65;margin-bottom:.9em}
+.reading-copy p:last-child{margin-bottom:0}
+.reading-prompt{background:#192640;border-left:3px solid var(--accent);padding:10px 12px;border-radius:5px}
+.reading-source{font-size:.84rem}
+#read-panel a{color:var(--accent)}
+.reading-figure{margin:0;padding:12px}
+#reading-visual{width:100%;height:auto;display:block;border-radius:10px;background:#0a1428}
+.figure-controls{margin-top:8px}
+.figure-controls button{min-height:40px;font-size:.76rem;padding:6px 8px}
+figcaption{font-size:.88rem;color:var(--muted);margin:10px 4px 2px;line-height:1.5}
+.reading-footer{margin-top:16px;align-items:center;justify-content:space-between}
+.reading-footer button:disabled{opacity:.45;cursor:default}
+#reading-page{color:var(--muted);font-size:.88rem}
+.vocab-wrap{position:relative;display:inline}
+.vocab-term{background:none;border:0;border-bottom:1px dotted currentColor;color:var(--accent);
+  font:inherit;padding:0;cursor:help}
+.vocab-help{display:none;position:absolute;z-index:3;left:0;top:1.65em;width:max-content;
+  max-width:min(15rem,68vw);padding:8px 10px;background:#e6fff9;color:#102523;border-radius:6px;
+  font-size:.84rem;line-height:1.4;box-shadow:0 4px 14px #0008;overflow-wrap:anywhere}
+.vocab-wrap:hover .vocab-help,.vocab-wrap:focus-within .vocab-help,
+.vocab-wrap.is-open .vocab-help{display:block}
+.vocab-wrap.dismissed .vocab-help{display:none}
+.glossary{margin-top:16px}
+.glossary summary{width:fit-content}
+.glossary dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:12px 0}
+.glossary dl div{background:var(--panel);padding:10px 12px;border-radius:8px}
+.glossary dt{color:var(--accent);font-weight:700}
+.glossary dd{margin:3px 0 0;color:var(--muted)}
+@media(max-width:760px){
+  .reading-grid{grid-template-columns:1fr}
+  .controls .day{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Lunar Cycle Simulator</h1><p class="sub">Drag the Moon around Earth or select a labeled circle.</p></header>
+
+<header class="unit-header">
+  <p class="grade">Grade 6</p>
+  <h1 class="unit-title">Sky above, Earth below</h1>
+  <p class="soi"><span class="soi-label">Statement of inquiry</span>Change in forms often involves movement in space and time.</p>
+</header>
+<h2 class="app-heading">Lunar Cycle Simulator</h2>
+<div class="tabs" role="tablist" aria-label="Worksheet sections">
+  <button type="button" role="tab" id="explore-tab" aria-selected="true" aria-controls="explore-panel">Explore the Moon <small>Criterion A</small></button>
+  <button type="button" role="tab" id="read-tab" aria-selected="false" aria-controls="read-panel" tabindex="-1">Read and Explain <small>Criterion D</small></button>
+</div>
+<section id="explore-panel" role="tabpanel" aria-labelledby="explore-tab">
+<p class="sub">Drag the Moon, pick a phase, or use the time buttons. Compare its position in orbit with the view from Earth.</p>
 <div class="views">
 <section class="panel"><h2>Moon’s orbit from above</h2>
 <div class="stage" id="stage">
@@ -29,12 +97,45 @@
 <div class="observation"><canvas id="sky" class="sky" width="360" height="330" role="img" aria-label="Appearance of the Moon from Earth"></canvas>
 <p id="phase" class="phase"></p><p id="readout" class="readout"></p><p id="meaning" class="meaning"></p></div></section>
 </div>
-<div class="controls">
-<button id="play" class="play" type="button">Go</button>
-<button id="prev" type="button">−1 day</button><button id="next" type="button">+1 day</button><button id="reset" type="button">Reset</button>
-<output class="day" id="day" aria-live="off"></output><span class="speed">1 second = 1 simulated day</span>
+
+<div class="controls" aria-label="Simulation time controls">
+  <button id="play" class="play" type="button">Go</button>
+  <button type="button" data-days="-1">−1 day</button>
+  <button type="button" data-days="0.041666666666666664">+1 hour</button>
+  <button type="button" data-days="1">+1 day</button>
+  <button id="month" type="button" aria-describedby="cycle-note">+1 month</button>
+  <button id="reset" type="button">Reset</button>
+  <output class="day" id="day" aria-live="off"></output>
+  <span class="speed">1 second = 1 simulated day</span>
 </div>
+<p class="note" id="cycle-note">A lunar month is about 29.5 days, from one new Moon to the next.</p>
 <p class="note">The teal dot marks the same spot in both views. From Earth it stays in the center as sunlight moves across the face. Sizes, distances, and axis lines are schematic.</p>
+
+</section>
+<section id="read-panel" role="tabpanel" aria-labelledby="read-tab" hidden>
+  <p class="sub">Read each section, use the visual, and write your answers in your own words on the worksheet. Hover over or tap an underlined word for Japanese help.</p>
+  <nav id="reading-nav" class="reading-nav" aria-label="Reading chapters"></nav>
+  <div class="reading-grid">
+    <article class="panel reading-copy" id="reading-copy" aria-labelledby="reading-title">
+      <h2 id="reading-title" tabindex="-1"></h2>
+      <div id="reading-text"></div>
+    </article>
+    <figure class="panel reading-figure">
+      <canvas id="reading-visual" width="600" height="380" role="img"></canvas>
+      <div class="figure-controls" id="figure-controls" aria-label="Diagram controls"></div>
+      <figcaption id="reading-caption" aria-live="polite"></figcaption>
+    </figure>
+  </div>
+  <div class="reading-footer">
+    <button type="button" id="reading-back">Back</button>
+    <span id="reading-page" aria-live="polite"></span>
+    <button type="button" id="reading-next">Next</button>
+  </div>
+  <details class="glossary">
+    <summary>English–Japanese glossary</summary>
+    <dl id="glossary"></dl>
+  </details>
+</section>
 </main>
 <script>
 'use strict';
@@ -311,11 +412,15 @@ function draw() {
   byId('meaning').textContent = atNewOrFull
     ? (phaseIndex===0 ? 'The lit half faces away from Earth.' : 'The lit half faces Earth.')
     : (trend==='Waxing' ? 'More of the lit half becomes visible.' : 'Less of the lit half becomes visible.');
-  byId('day').textContent = 'Day '+time.toFixed(1);
+  const totalHours = Math.floor(time * 24 + 1e-6);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  byId('day').textContent = 'Day ' + days + ' · ' + hours + ' h';
 }
 
 function resize() {
   const bounds = stage.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
   width = bounds.width;
   height = bounds.height;
   const density = Math.min(window.devicePixelRatio || 1, 2);
@@ -361,8 +466,10 @@ function step(delta) {
   time = Math.max(0,time+delta);
   draw();
 }
-byId('prev').onclick = () => step(-1);
-byId('next').onclick = () => step(1);
+document.querySelectorAll('[data-days]').forEach(button => {
+  button.addEventListener('click', () => step(Number(button.dataset.days)));
+});
+byId('month').onclick = () => step(cycle);
 byId('reset').onclick = () => {pause();time=0;draw();};
 
 function pointerAngle(event) {
@@ -413,6 +520,383 @@ function endDrag(event) {
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
 window.addEventListener('pointerup', endDrag);
+
+const vocabulary = {
+  'natural satellite': ['天然衛星', 'A natural object that moves around a planet or another larger object.'],
+  'orbit': ['公転する', 'To move around another object in space.'],
+  'maria': ['月の海', 'Large, dark plains on the Moon.'],
+  'craters': ['クレーター', 'Round hollows made when objects hit the surface.'],
+  'reflected sunlight': ['反射した太陽光', 'Sunlight that bounces off a surface.'],
+  'earthshine': ['地球照', 'Sunlight reflected from Earth that faintly lights the Moon.'],
+  'phases': ['月の満ち欠け', 'The different shapes of the lit Moon we see from Earth.'],
+  'waxing': ['満ちていく', 'The lit part we see is growing.'],
+  'waning': ['欠けていく', 'The lit part we see is shrinking.'],
+  'gibbous': ['凸月（半月より大きい月）', 'More than half of the face looks lit.'],
+  'lunar month': ['月の満ち欠けの周期（朔望月）', 'About 29.5 days from one new Moon to the next.'],
+  'axis': ['自転軸', 'An imaginary line an object spins around.'],
+  'rotation': ['自転', 'Spinning around an axis.'],
+  'revolution': ['公転', 'Moving once around another object.'],
+  'near side': ['月の表側', 'The side of the Moon facing Earth.'],
+  'far side': ['月の裏側', 'The side of the Moon facing away from Earth.'],
+  'tidal locking': ['潮汐固定', 'When an object takes the same time to spin once and orbit once.'],
+  'gravity': ['重力', 'The pull that objects with mass exert on one another.'],
+  'tides': ['潮の満ち引き', 'The regular rise and fall of sea level.'],
+  'tidal range': ['潮差', 'The difference in water level between high and low tide.'],
+  'spring tides': ['大潮', 'Tides with a larger difference between high and low water.'],
+  'neap tides': ['小潮', 'Tides with a smaller difference between high and low water.']
+};
+
+const chapters = [
+  {
+    label: 'Meet the Moon',
+    title: 'What can we see when we look at the Moon?',
+    paragraphs: [
+      'The Moon is Earth’s [[natural satellite]]. The Moon takes about 27.3 days to [[orbit]] Earth. It is a rocky world a little more than a quarter as wide as Earth. The Moon and Sun look about the same size in our sky because the Sun is much larger and much farther away.',
+      'The Moon is easy to spot at night, and we can sometimes see it during the day. Look closely at a bright Moon and you can see broad, dark plains called [[maria]]. The lighter areas are highlands. Round hollows called [[craters]] formed where rocks from space struck the surface.'
+    ],
+    prompt: 'In your own words, describe two features you could look for on the Moon.',
+    source: ['Britannica School · Moon', 'https://school.eb.com/levels/middle/article/Moon/275930']
+  },
+  {
+    label: 'Moonlight',
+    title: 'Why does the Moon shine?',
+    paragraphs: [
+      'Moonlight is [[reflected sunlight]]. The Moon looks bright because sunlight hits its rocky surface and some of that light bounces toward Earth. In this model, sunlight lights the half of the Moon facing the Sun.',
+      'When you see a thin crescent, look for a faint glow on the rest of the Moon’s face. This is [[earthshine]]. Sunlight first bounces off Earth, then off the Moon, and finally back toward us.'
+    ],
+    prompt: 'Trace where the light travels when you see moonlight and when you see earthshine.',
+    source: ['NASA · What Are the Moon’s Phases?', 'https://spaceplace.nasa.gov/moon-phases/en/']
+  },
+  {
+    label: 'Moon phases',
+    title: 'Why does the Moon change shape?',
+    paragraphs: [
+      'As the Moon moves in its path around Earth, the amount of its sunlit half that we can see changes. These shapes are the Moon’s [[phases]]. At new Moon, the lit half mostly faces away from Earth. At full Moon, it mostly faces toward Earth.',
+      'From new to full, the Moon is [[waxing]]. After a thin crescent, we see half of the face lit at first quarter, then a [[gibbous]] Moon. After full Moon the lit part we see gets smaller, or starts [[waning]]. We see a waning gibbous, third quarter, and a waning crescent before the cycle starts again.',
+      'One [[lunar month]] takes about 29.5 days. The Moon takes about 27.3 days to circle Earth. Earth also moves around the Sun during that time, so the Moon needs about two extra days to return to the same position relative to the Sun and repeat the phase.'
+    ],
+    prompt: 'Choose two phases and explain how the amount of the sunlit half we see differs.',
+    source: ['NASA · Moon Phases', 'https://science.nasa.gov/moon/moon-phases/']
+  },
+  {
+    label: 'Tidal locking',
+    title: 'Why do we see the same side of the Moon?',
+    paragraphs: [
+      'The Moon takes about 27.3 days to spin once on its [[axis]]. This is its [[rotation]]. It takes the same amount of time to make one trip around Earth, called a [[revolution]]. As the Moon moves along its orbit, it turns just enough to keep its [[near side]] facing Earth.',
+      'This is called [[tidal locking]]. Long ago, Earth’s [[gravity]] pulled unevenly on the Moon and stretched it slightly. Over a long time this interaction slowed the Moon’s spin until a rotation took as long as an orbit. The [[far side]] gets sunlight too, even though it faces away from Earth.'
+    ],
+    prompt: 'Use the marked dot to explain how the Moon can spin while keeping the same side facing Earth.',
+    source: ['NASA · Tidal Locking', 'https://science.nasa.gov/moon/tidal-locking/']
+  },
+  {
+    label: 'Ocean tides',
+    title: 'How does the Moon affect ocean tides?',
+    paragraphs: [
+      'The Moon’s [[gravity]] pulls a little more strongly on the side of Earth closest to the Moon than on the far side. That difference helps move ocean water and produce [[tides]]. The Sun’s gravity also affects ocean water.',
+      'Near new Moon and full Moon, the Sun, Earth, and Moon line up. Their effects combine, giving a larger [[tidal range]]. These are [[spring tides]]. Near first and third quarter, the Sun and Moon pull at roughly right angles as seen from Earth. The tidal range is smaller. These are [[neap tides]].',
+      'The phase gives us a clue about the tidal range. The shape of the coast and the depth of the water also affect local tides. Scientists use local measurements and patterns to predict when and how high the tide will be. A boat crew can check these predictions to decide when there will be enough water to enter a shallow harbor.'
+    ],
+    prompt: 'How could a boat crew use a tide prediction to enter a shallow harbor? Explain one benefit and why the Moon phase alone cannot tell the crew when to enter.',
+    source: ['NOAA · Tides', 'https://www.noaa.gov/education/resource-collections/ocean-coasts/tides']
+  }
+];
+
+const tabs = [byId('explore-tab'), byId('read-tab')];
+function selectTab(index) {
+  tabs.forEach((tab, position) => {
+    const selected = index === position;
+    tab.setAttribute('aria-selected', selected);
+    tab.tabIndex = selected ? 0 : -1;
+    byId(tab.getAttribute('aria-controls')).hidden = !selected;
+  });
+  if (index === 1) pause();
+  else resize();
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTab(index));
+  tab.addEventListener('keydown', event => {
+    const keys = {ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1};
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    const target = keys[event.key];
+    selectTab(target);
+    tabs[target].focus();
+  });
+});
+
+const readingText = byId('reading-text');
+const readingVisual = byId('reading-visual');
+const visual = readingVisual.getContext('2d');
+const figureControls = byId('figure-controls');
+const readingBack = byId('reading-back');
+const readingNext = byId('reading-next');
+let chapterIndex = 0;
+let figureIndex = 0;
+let vocabId = 0;
+
+const chapterButtons = chapters.map((chapter, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = chapter.label;
+  button.addEventListener('click', () => renderChapter(index, true));
+  byId('reading-nav').append(button);
+  return button;
+});
+
+function closeVocab(wrapper) {
+  wrapper.classList.remove('is-open');
+  wrapper.classList.add('dismissed');
+  wrapper.firstElementChild.setAttribute('aria-expanded', 'false');
+}
+
+function vocabMeaning(term) {
+  const meaning = document.createDocumentFragment();
+  const japanese = document.createElement('span');
+  japanese.lang = 'ja';
+  japanese.textContent = vocabulary[term][0];
+  meaning.append(japanese, ' · ' + vocabulary[term][1]);
+  return meaning;
+}
+
+function makeVocab(term) {
+  const wrapper = document.createElement('span');
+  const button = document.createElement('button');
+  const help = document.createElement('span');
+  wrapper.className = 'vocab-wrap';
+  button.className = 'vocab-term';
+  button.type = 'button';
+  button.textContent = term;
+  help.className = 'vocab-help';
+  help.id = 'vocab-' + (++vocabId);
+  help.append(vocabMeaning(term));
+  button.setAttribute('aria-describedby', help.id);
+  button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-controls', help.id);
+  button.addEventListener('click', () => {
+    if (wrapper.classList.contains('is-open')) closeVocab(wrapper);
+    else {
+      wrapper.classList.remove('dismissed');
+      wrapper.classList.add('is-open');
+      button.setAttribute('aria-expanded', 'true');
+    }
+  });
+  wrapper.addEventListener('pointerenter', () => wrapper.classList.remove('dismissed'));
+  button.addEventListener('focus', () => wrapper.classList.remove('dismissed'));
+  button.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeVocab(wrapper);
+  });
+  wrapper.append(button, help);
+  return wrapper;
+}
+
+document.addEventListener('click', event => {
+  readingText.querySelectorAll('.vocab-wrap.is-open').forEach(wrapper => {
+    if (!wrapper.contains(event.target)) closeVocab(wrapper);
+  });
+});
+
+Object.keys(vocabulary).forEach(term => {
+  const entry = document.createElement('div');
+  const name = document.createElement('dt');
+  const meaning = document.createElement('dd');
+  name.textContent = term;
+  meaning.append(vocabMeaning(term));
+  entry.append(name, meaning);
+  byId('glossary').append(entry);
+});
+
+function renderChapter(index, moveFocus = false) {
+  chapterIndex = index;
+  figureIndex = 0;
+  const chapter = chapters[index];
+  const title = byId('reading-title');
+  title.textContent = chapter.title;
+  readingText.replaceChildren();
+  chapter.paragraphs.forEach(text => {
+    const paragraph = document.createElement('p');
+    text.split(/\[\[([^\]]+)\]\]/).forEach((part, position) => {
+      paragraph.append(position % 2 ? makeVocab(part) : part);
+    });
+    readingText.append(paragraph);
+  });
+  const prompt = document.createElement('p');
+  prompt.className = 'reading-prompt';
+  prompt.textContent = chapter.prompt;
+  const source = document.createElement('p');
+  source.className = 'reading-source';
+  const link = document.createElement('a');
+  link.textContent = chapter.source[0];
+  link.href = chapter.source[1];
+  link.target = '_blank';
+  link.rel = 'noopener';
+  source.append('Source: ', link);
+  readingText.append(prompt, source);
+  chapterButtons.forEach((button, position) => {
+    if (position === index) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+  readingBack.disabled = index === 0;
+  readingNext.disabled = index === chapters.length - 1;
+  byId('reading-page').textContent = (index + 1) + ' of ' + chapters.length;
+  const options = {
+    2: phaseNames,
+    3: ['Start', '¼ orbit', '½ orbit', '¾ orbit', 'Full orbit'],
+    4: ['Spring tide', 'Neap tide']
+  }[index] || [];
+  figureControls.replaceChildren();
+  options.forEach((label, position) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      figureIndex = position;
+      renderFigure();
+    });
+    figureControls.append(button);
+  });
+  renderFigure();
+  if (moveFocus) title.focus();
+}
+readingBack.addEventListener('click', () => renderChapter(chapterIndex - 1, true));
+readingNext.addEventListener('click', () => renderChapter(chapterIndex + 1, true));
+
+function diagramLabel(text, x, y, size = 24, color = '#e7efff') {
+  visual.fillStyle = color;
+  visual.font = '650 ' + size + 'px system-ui';
+  visual.textAlign = 'center';
+  visual.textBaseline = 'middle';
+  visual.fillText(text, x, y);
+}
+
+function diagramLine(x1, y1, x2, y2, color = '#89a2c8', thickness = 2) {
+  visual.lineWidth = thickness;
+  visual.strokeStyle = color;
+  line(visual, x1, y1, x2, y2);
+}
+
+function diagramArrow(x1, y1, x2, y2, color) {
+  const direction = Math.atan2(y2 - y1, x2 - x1);
+  diagramLine(x1, y1, x2, y2, color, 3);
+  for (const offset of [-.5, .5]) {
+    diagramLine(x2, y2, x2 - 13 * Math.cos(direction + offset),
+      y2 - 13 * Math.sin(direction + offset), color, 3);
+  }
+}
+
+function halfLitMoon(x, y, radius) {
+  circle(visual, x, y, radius, '#424c63');
+  visual.fillStyle = '#d5deeb';
+  visual.beginPath();
+  visual.arc(x, y, radius, -Math.PI / 2, Math.PI / 2);
+  visual.closePath();
+  visual.fill();
+}
+
+function drawMoonFeatures() {
+  earthSphere(visual, 425, 153, 194, 1.2, .3, .95);
+  earthView(visual, 222, 151, 118, 0, 0, 1);
+  circle(visual, 206, 158, 20, '#72778b');
+  circle(visual, 217, 144, 14, '#72778b');
+  visual.lineWidth = 3;
+  visual.strokeStyle = '#e1e4ed';
+  circle(visual, 245, 176, 8);
+  diagramLine(110, 91, 203, 152);
+  diagramLine(108, 229, 240, 181);
+  diagramLabel('Dark plain', 87, 75, 20);
+  diagramLabel('Crater', 81, 244, 20);
+  diagramLabel('Moon', 222, 263);
+  diagramLabel('Earth', 425, 263);
+  diagramLabel('Moon’s actual width: a little over ¼ of Earth’s', 300, 333, 20, '#a9e9e0');
+  return 'The diagram highlights two surface features and compares sizes. The Moon is enlarged so you can see its features.';
+}
+
+function drawMoonlight() {
+  circle(visual, 502, 176, 66, '#ffd27d');
+  halfLitMoon(274, 176, 61);
+  earthSphere(visual, 425, 295, 96, .2, .75, .65);
+  for (const y of [151, 176, 201]) diagramArrow(420, y, 344, y, '#ffdb8a');
+  diagramArrow(306, 229, 380, 270, '#a9e9e0');
+  diagramLabel('Moon', 274, 92);
+  diagramLabel('Sun', 502, 87);
+  diagramLabel('Earth', 425, 358);
+  diagramLabel('Reflected light', 271, 284, 21, '#a9e9e0');
+  return 'Sunlight reaches the Moon from the right. Some of that light reflects from the Moon toward an observer on Earth.';
+}
+
+function drawReadingPhase(index) {
+  const angle = index * tau / 8;
+  const x = 177 + Math.cos(angle) * 96;
+  const y = 179 - Math.sin(angle) * 96;
+  visual.strokeStyle = '#647798';
+  visual.lineWidth = 2;
+  circle(visual, 177, 179, 96);
+  for (let position = 0; position < 8; position++) {
+    const point = position * tau / 8;
+    circle(visual, 177 + Math.cos(point) * 96, 179 - Math.sin(point) * 96, 4, '#647798');
+  }
+  earthSphere(visual, 177, 179, 71, .2, 1, 0);
+  halfLitMoon(x, y, 18);
+  diagramArrow(319, 179, 296, 179, '#ffdb8a');
+  earthView(visual, 456, 178, 155, 0, Math.sin(angle), -Math.cos(angle));
+  diagramLabel('Orbit view', 177, 43);
+  diagramLabel('View from Earth', 456, 43);
+  diagramLabel('Sunlight ←', 177, 310, 20, '#ffdb8a');
+  diagramLabel(phaseNames[index], 456, 292, 23, '#a9e9e0');
+  diagramLabel(Math.round(50 * (1 - Math.cos(angle))) + '% lit', 456, 322, 21);
+  return phaseNames[index] + '. The left diagram shows where the Moon is in its orbit. The right diagram shows what we see from Earth.';
+}
+
+function drawLocking(index) {
+  const angle = index * tau / 4;
+  const x = 300 + 118 * Math.cos(angle);
+  const y = 180 - 118 * Math.sin(angle);
+  visual.strokeStyle = '#647798';
+  visual.lineWidth = 2;
+  circle(visual, 300, 180, 118);
+  diagramLine(300, 180, x, y, '#5c8f95');
+  earthSphere(visual, 300, 180, 100, .2, .6, .8);
+  diagramLabel('Earth', 300, 249, 21);
+  circle(visual, x, y, 28, '#a8b1c1');
+  circle(visual, x - 20 * Math.cos(angle), y + 20 * Math.sin(angle), 7, '#123735');
+  circle(visual, x - 20 * Math.cos(angle), y + 20 * Math.sin(angle), 4, '#a9e9e0');
+  diagramLabel('The teal dot marks the near side', 300, 349, 21, '#a9e9e0');
+  return ['At the start, the teal dot faces Earth.', 'After a quarter orbit, the Moon has turned a quarter turn.',
+    'After half an orbit, the Moon has turned half a turn.', 'After three quarters of an orbit, the Moon has turned three quarters of a turn.',
+    'After one complete orbit, the Moon has turned once. The teal dot has faced Earth the whole way.'][index];
+}
+
+function drawTides(index) {
+  const spring = index === 0;
+  const moonX = spring ? 333 : 207;
+  const moonY = spring ? 182 : 76;
+  visual.beginPath();
+  visual.ellipse(207, 182, spring ? 84 : 65, spring ? 61 : 70, 0, 0, tau);
+  visual.fillStyle = '#3685b9';
+  visual.fill();
+  earthSphere(visual, 207, 182, 106, .4, .7, .7);
+  circle(visual, moonX, moonY, 19, '#b9bfce');
+  circle(visual, 497, 182, 52, '#ffd27d');
+  diagramLabel('Earth', 207, 291, 24);
+  diagramLabel('Moon', spring ? 334 : 264, spring ? 228 : 76, 22);
+  diagramLabel('Sun', 497, 256, 24);
+  diagramLabel(spring ? 'Larger tidal range' : 'Smaller tidal range', 300, 342, 23, '#a9e9e0');
+  return spring
+    ? 'Spring tide at new Moon. The Sun, Moon, and Earth line up. The same alignment pattern happens at full Moon, with Earth in the middle. The blue water bulges are exaggerated.'
+    : 'Neap tide at first quarter. The Earth–Moon line and Earth–Sun line form a right angle. The same pattern occurs at third quarter. The blue water bulges are exaggerated.';
+}
+
+function renderFigure() {
+  visual.clearRect(0, 0, readingVisual.width, readingVisual.height);
+  const drawFigure = [drawMoonFeatures, drawMoonlight, drawReadingPhase, drawLocking, drawTides][chapterIndex];
+  const caption = drawFigure(figureIndex);
+  byId('reading-caption').textContent = caption;
+  readingVisual.setAttribute('aria-label', caption);
+  Array.from(figureControls.children).forEach((button, index) => {
+    button.setAttribute('aria-pressed', index === figureIndex);
+  });
+}
+renderChapter(0);
+
 </script>
 </body>
 </html>
