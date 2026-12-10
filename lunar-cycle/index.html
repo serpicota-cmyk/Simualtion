@@ -21,6 +21,9 @@
 .unit-title{margin:5px 0;font-size:clamp(1.65rem,4vw,2.6rem)}
 .soi{color:#f9de9e;font-size:clamp(.9rem,2.2vw,1.06rem);line-height:1.5}
 .soi-label{display:block;color:var(--muted);font-size:.78rem;margin:6px 0 2px}
+.soi .key-concept{color:#ff8e94}
+.soi .related-concept{color:#8fc6ff}
+.soi .global-context{color:#83dca4}
 .app-heading{margin-top:24px;font-size:clamp(1.6rem,3vw,2.15rem);letter-spacing:-.04em}
 .tabs,.reading-nav,.figure-controls,.reading-footer{display:flex;flex-wrap:wrap;gap:8px}
 .tabs{margin:14px 0 20px}
@@ -90,7 +93,11 @@ figcaption{font-size:.88rem;color:var(--muted);margin:10px 4px 2px;line-height:1
 <header class="unit-header">
   <p class="grade">Grade 6</p>
   <h1 class="unit-title">Sky above, Earth below</h1>
-  <p class="soi"><span class="soi-label">Statement of inquiry</span>Change in forms often involves movement in space and time.</p>
+  <p class="soi">
+    <span class="soi-label">Statement of inquiry</span>
+    <span class="key-concept">Change</span> in <span class="related-concept">forms</span> often involves
+    <span class="related-concept">movement</span> in <span class="global-context">space and time</span>.
+  </p>
 </header>
 <h2 class="app-heading">Lunar Cycle Simulator</h2>
 <div class="tabs" role="tablist" aria-label="Worksheet sections">
